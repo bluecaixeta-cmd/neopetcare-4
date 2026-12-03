@@ -1106,45 +1106,103 @@ function clearPetRegisterPhoto() {
   }
 }
 
-
 /* =========================================================
-   LER FOTO SELECIONADA
+   LER E OTIMIZAR FOTO SELECIONADA
 ========================================================= */
 
-function readPetRegisterPhoto(file) {
-  return new Promise(
-    (resolve, reject) => {
-      const reader =
-        new FileReader();
-
-      reader.addEventListener(
-        'load',
-        () => {
-          resolve(
-            typeof reader.result === 'string'
-              ? reader.result
-              : ''
-          );
-        }
+ function readPetRegisterPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      reject(
+        new Error(
+          'Selecione uma imagem válida.'
+        )
       );
+      return;
+    }
 
-      reader.addEventListener(
-        'error',
-        () => {
+    const reader = new FileReader();
+
+    reader.addEventListener('load', () => {
+      const image = new Image();
+
+      image.addEventListener('load', () => {
+        const maxSize = 1200;
+
+        let width = image.width;
+        let height = image.height;
+
+        if (width > maxSize || height > maxSize) {
+          const scale = Math.min(
+            maxSize / width,
+            maxSize / height
+          );
+
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+        }
+
+        const canvas =
+          document.createElement('canvas');
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const context =
+          canvas.getContext('2d');
+
+        if (!context) {
           reject(
             new Error(
-              'Não foi possível ler a foto selecionada.'
+              'Não foi possível processar a foto.'
             )
           );
+          return;
         }
+
+        context.drawImage(
+          image,
+          0,
+          0,
+          width,
+          height
+        );
+
+        const optimizedPhoto =
+          canvas.toDataURL(
+            'image/jpeg',
+            0.8
+          );
+
+        resolve(optimizedPhoto);
+      });
+
+      image.addEventListener('error', () => {
+        reject(
+          new Error(
+            'Não foi possível processar a foto selecionada.'
+          )
+        );
+      });
+
+      image.src =
+        typeof reader.result === 'string'
+          ? reader.result
+          : '';
+    });
+
+    reader.addEventListener('error', () => {
+      reject(
+        new Error(
+          'Não foi possível ler a foto selecionada.'
+        )
       );
+    });
 
-      reader.readAsDataURL(file);
-    }
-  );
+    reader.readAsDataURL(file);
+  });
 }
-
-
+  
 /* =========================================================
    BOTÃO ABRIR CADASTRO
 ========================================================= */
