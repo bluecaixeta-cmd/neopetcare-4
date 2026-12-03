@@ -2144,8 +2144,9 @@ function renderPetCard(pet) {
       'click',
       () => {
         openAdoptionModal(
-          normalizedPet.name
-        );
+  normalizedPet.name,
+  pet.id
+);
       }
     );
   }
@@ -2450,13 +2451,18 @@ function openPetDetails(petName) {
     );
   }
 
-  if (petDetailsAdoptionButton) {
-    petDetailsAdoptionButton.dataset.pet =
-      pet.name;
+ if (petDetailsAdoptionButton) {
+  petDetailsAdoptionButton.dataset.pet =
+    pet.name;
 
-    petDetailsAdoptionButton.textContent =
-      `🏡 Quero adotar ${pet.name}`;
-  }
+  petDetailsAdoptionButton.dataset.petId =
+    pet.id
+      ? String(pet.id)
+      : '';
+
+  petDetailsAdoptionButton.textContent =
+    `🏡 Quero adotar ${pet.name}`;
+}
 
   petDetailsModal.classList.add(
     'open'
@@ -2550,8 +2556,9 @@ if (petDetailsAdoptionButton) {
       closePetDetails();
 
       openAdoptionModal(
-        petName
-      );
+  petName,
+  petDetailsAdoptionButton.dataset.petId || ''
+);
     }
   );
 }
@@ -2578,17 +2585,33 @@ const adoptionPetInput =
     '#adoption-pet-input'
   );
 
+  const adoptionPetIdInput =
+  document.querySelector(
+    '#adoption-pet-id'
+  );
+
 const adoptionCloseButton =
   document.querySelector(
     '.adoption-modal-close'
   );
 
-function openAdoptionModal(petName) {
+function openAdoptionModal(
+  petName,
+  petId = ''
+) {
+  if (!petId) {
+  showToast(
+    'Este animal é demonstrativo e não possui um responsável cadastrado para receber interesses.',
+    'error'
+  );
 
+  return;
+}
   if (
     !adoptionModal ||
     !adoptionPetName ||
-    !adoptionPetInput
+    !adoptionPetInput ||
+    !adoptionPetIdInput
   ) {
     return;
   }
@@ -2598,6 +2621,11 @@ function openAdoptionModal(petName) {
 
   adoptionPetInput.value =
     petName;
+
+  adoptionPetIdInput.value =
+    petId
+      ? String(petId)
+      : '';
 
   adoptionModal.classList.add(
     'open'
@@ -2636,12 +2664,17 @@ document
       () => {
 
         const petName =
-          button.dataset.pet ||
-          'este pet';
+  button.dataset.pet ||
+  'este pet';
 
-        openAdoptionModal(
-          petName
-        );
+const petId =
+  button.dataset.petId ||
+  '';
+
+openAdoptionModal(
+  petName,
+  petId
+);
       }
     );
   });
@@ -5831,6 +5864,26 @@ const myPublicationsPetsPanel =
     '#my-publications-pets'
   );
 
+  const myPublicationsInterestsGrid =
+  document.querySelector(
+    '#my-publications-interests-grid'
+  );
+
+const myPublicationsInterestsCount =
+  document.querySelector(
+    '#my-publications-interests-count'
+  );
+
+const myPublicationsInterestsEmpty =
+  document.querySelector(
+    '#my-publications-interests-empty'
+  );
+
+const myPublicationsInterestsPanel =
+  document.querySelector(
+    '#my-publications-interests'
+  );
+
 const myPublicationsReportsPanel =
   document.querySelector(
     '#my-publications-reports'
@@ -6196,6 +6249,156 @@ async function initializeMyPublications() {
   await loadMyPublications();
 }
 
+async function loadReceivedAdoptionInterests() {
+  if (
+    !myPublicationsInterestsGrid ||
+    !myPublicationsInterestsEmpty ||
+    !myPublicationsInterestsCount
+  ) {
+    return;
+  }
+
+  try {
+    const result =
+      await apiRequest(
+        '/api/adoptions/received'
+      );
+
+    const interests =
+      Array.isArray(result.interests)
+        ? result.interests
+        : [];
+
+    myPublicationsInterestsGrid.innerHTML =
+      '';
+
+    myPublicationsInterestsCount.textContent =
+      String(interests.length);
+
+    myPublicationsInterestsEmpty.hidden =
+      interests.length !== 0;
+
+    interests.forEach(
+      (interest) => {
+        const card =
+          document.createElement(
+            'article'
+          );
+
+        card.className =
+          'my-publication-card';
+
+        let receivedAt =
+          'Data não informada';
+
+        if (interest.createdAt) {
+          const date =
+            new Date(
+              interest.createdAt
+            );
+
+          if (
+            !Number.isNaN(
+              date.getTime()
+            )
+          ) {
+            receivedAt =
+              date.toLocaleString(
+                'pt-BR'
+              );
+          }
+        }
+
+        card.innerHTML = `
+          <div class="my-publication-body">
+
+            <span class="my-publication-type">
+              💌 Interesse em adoção
+            </span>
+
+            <h3>
+              ${escapeHtml(
+                interest.petName ||
+                'Animal'
+              )}
+            </h3>
+
+            <div class="my-publication-info">
+
+              <p>
+                <strong>Interessado:</strong>
+                ${escapeHtml(
+                  interest.adopterName ||
+                  'Não informado'
+                )}
+              </p>
+
+              <p>
+                <strong>E-mail:</strong>
+                ${escapeHtml(
+                  interest.adopterEmail ||
+                  'Não informado'
+                )}
+              </p>
+
+              <p>
+                <strong>WhatsApp:</strong>
+                ${escapeHtml(
+                  interest.adopterPhone ||
+                  'Não informado'
+                )}
+              </p>
+
+              <p>
+                <strong>Cidade:</strong>
+                ${escapeHtml(
+                  interest.adopterCity ||
+                  'Não informada'
+                )}
+              </p>
+
+              <p>
+                <strong>Recebido em:</strong>
+                ${escapeHtml(
+                  receivedAt
+                )}
+              </p>
+
+            </div>
+
+            <p class="my-publication-description">
+              ${escapeHtml(
+                interest.message ||
+                'Nenhuma mensagem informada.'
+              )}
+            </p>
+
+          </div>
+        `;
+
+        myPublicationsInterestsGrid.appendChild(
+          card
+        );
+      }
+    );
+
+  } catch (error) {
+    console.error(
+      'Erro ao carregar interesses de adoção:',
+      error
+    );
+
+    myPublicationsInterestsGrid.innerHTML =
+      '';
+
+    myPublicationsInterestsCount.textContent =
+      '0';
+
+    myPublicationsInterestsEmpty.hidden =
+      false;
+  }
+}
+
 /* =========================================================
    ABAS - MINHAS PUBLICACOES
 ========================================================= */
@@ -6209,6 +6412,9 @@ function setMyPublicationsTab(selectedTab) {
 
   const showWiki =
     selectedTab === 'wiki';
+
+  const showInterests =
+  selectedTab === 'interests';
 
   const showClosed =
     selectedTab === 'closed';
@@ -6227,6 +6433,11 @@ function setMyPublicationsTab(selectedTab) {
     myPublicationsWikiPanel.hidden =
       !showWiki;
   }
+
+  if (myPublicationsInterestsPanel) {
+  myPublicationsInterestsPanel.hidden =
+    !showInterests;
+}
 
   if (myPublicationsClosedPanel) {
     myPublicationsClosedPanel.hidden =
@@ -6260,7 +6471,7 @@ myPublicationsTabs.forEach(
   (button) => {
     button.addEventListener(
       'click',
-      () => {
+      async () => {
         const selectedTab =
           button.dataset.publicationTab;
 
@@ -6271,6 +6482,13 @@ myPublicationsTabs.forEach(
         setMyPublicationsTab(
           selectedTab
         );
+
+        if (
+          selectedTab ===
+          'interests'
+        ) {
+          await loadReceivedAdoptionInterests();
+        }
       }
     );
   }

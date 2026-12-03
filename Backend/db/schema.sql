@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS newsletter (
 
 CREATE TABLE IF NOT EXISTS adoptions (
     id BIGSERIAL PRIMARY KEY,
+    pet_id BIGINT,
     pet_name VARCHAR(100) NOT NULL,
     pet_type VARCHAR(50) NOT NULL DEFAULT 'Não informado',
     adopter_name VARCHAR(100) NOT NULL,
@@ -516,3 +517,30 @@ ON wiki_articles(publication_status);
 
 CREATE INDEX IF NOT EXISTS idx_wiki_articles_created_at
 ON wiki_articles(created_at DESC);
+
+/* =========================================================
+   INTERESSES DE ADOCAO VINCULADOS AOS ANIMAIS
+========================================================= */
+
+ALTER TABLE adoptions
+ADD COLUMN IF NOT EXISTS pet_id BIGINT;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'adoptions_pet_id_fkey'
+          AND conrelid = 'adoptions'::regclass
+    ) THEN
+        ALTER TABLE adoptions
+        ADD CONSTRAINT adoptions_pet_id_fkey
+        FOREIGN KEY (pet_id)
+        REFERENCES pets(id)
+        ON DELETE CASCADE;
+    END IF;
+END
+$$;
+
+CREATE INDEX IF NOT EXISTS idx_adoptions_pet_id
+ON adoptions(pet_id);

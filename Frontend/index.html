@@ -306,14 +306,6 @@
 </button>
 
 <button
-  class="card-button adoption-button"
-  type="button"
-  data-pet="Luna"
->
-  🏡 Quero adotar
-</button>
-
-<button
   class="card-button open-donation"
   type="button"
 >
@@ -357,14 +349,6 @@
   data-pet-details="Mingau"
 >
   🐾 Ver detalhes
-</button>
-
-<button
-  class="card-button adoption-button"
-  type="button"
-  data-pet="Mingau"
->
-  🏡 Quero adotar
 </button>
 
 <button
@@ -414,14 +398,6 @@
 </button>
 
 <button
-  class="card-button adoption-button"
-  type="button"
-  data-pet="Thor"
->
-  🏡 Quero adotar
-</button>
-
-<button
   class="card-button open-donation"
   type="button"
 >
@@ -463,14 +439,6 @@
   data-pet-details="Mel"
 >
   🐾 Ver detalhes
-</button>
-
-<button
-  class="card-button adoption-button"
-  type="button"
-  data-pet="Mel"
->
-  🏡 Quero adotar
 </button>
 
 <button
@@ -1605,8 +1573,43 @@
   </span>
 </button>
 
-      </div>
+<button
+  class="my-publications-tab"
+  id="my-publications-interests-tab"
+  type="button"
+  role="tab"
+  aria-selected="false"
+  aria-controls="my-publications-interests"
+  <button
+  class="my-publications-tab"
+  id="my-publications-interests-tab"
+  type="button"
+  role="tab"
+  aria-selected="false"
+  aria-controls="my-publications-interests"
+  data-publication-tab="interests"
+>
+  💌 Interesses
 
+  <span
+    class="my-publications-count"
+    id="my-publications-interests-count"
+  >
+    0
+  </span>
+</button>
+>
+  💌 Interesses
+
+  <span
+    class="my-publications-count"
+    id="my-publications-interests-count"
+  >
+    0
+  </span>
+</button>
+
+      </div>
 
       <!-- =================================================
            CARREGAMENTO
@@ -1623,7 +1626,6 @@
           Carregando suas publicações...
         </p>
       </div>
-
 
       <!-- =================================================
            MEUS ANIMAIS
@@ -1791,6 +1793,33 @@
     </p>
   </div>
 
+</div>
+
+<div
+  class="my-publications-panel"
+  id="my-publications-interests"
+  role="tabpanel"
+  aria-labelledby="my-publications-interests-tab"
+  hidden
+>
+  <div
+    class="my-publications-grid"
+    id="my-publications-interests-grid"
+  ></div>
+
+  <div
+    class="my-publications-empty"
+    id="my-publications-interests-empty"
+    hidden
+  >
+    <strong>
+      Nenhum interesse recebido ainda.
+    </strong>
+
+    <p>
+      Quando alguém demonstrar interesse em um animal publicado por você, os dados aparecerão aqui.
+    </p>
+  </div>
 </div>
 
       <!-- =================================================
@@ -2742,6 +2771,12 @@
           name="pet"
           id="adoption-pet-input"
         >
+
+        <input
+  type="hidden"
+  name="petId"
+  id="adoption-pet-id"
+>
 
         <button
           class="button full-button"
