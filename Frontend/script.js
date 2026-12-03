@@ -1525,7 +1525,7 @@ const petDetailsDonationButton =
 const petsData = {
   Luna: {
     name: 'Luna',
-    status: 'Disponível para adoção',
+    status: 'Em tratamento',
     imageClass: 'image-luna',
 
     species: 'Cão',
