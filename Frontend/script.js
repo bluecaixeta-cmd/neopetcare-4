@@ -1293,28 +1293,6 @@ if (petRegisterPhotoInput) {
         return;
       }
 
-      /*
-       * A imagem vira texto Base64 e aumenta de tamanho.
-       * O limite abaixo mantém a requisição abaixo do
-       * limite de 4 MB configurado no backend.
-       */
-      const maximumFileSize =
-        2.5 * 1024 * 1024;
-
-      if (
-        file.size >
-        maximumFileSize
-      ) {
-        clearPetRegisterPhoto();
-
-        showToast(
-          'A foto deve ter no máximo 2,5 MB.',
-          'error'
-        );
-
-        return;
-      }
-
       try {
         petRegisterPhotoData =
           await readPetRegisterPhoto(
@@ -2867,23 +2845,6 @@ if (reportPhotoInput) {
 
         showToast(
           'Selecione uma foto JPG, PNG ou WebP.',
-          'error'
-        );
-
-        return;
-      }
-
-      const maximumFileSize =
-        2.5 * 1024 * 1024;
-
-      if (
-        file.size >
-        maximumFileSize
-      ) {
-        clearReportPhoto();
-
-        showToast(
-          'A foto deve ter no máximo 2,5 MB.',
           'error'
         );
 
