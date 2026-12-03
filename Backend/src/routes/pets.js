@@ -70,6 +70,9 @@ function formatPet(row) {
     vaccination:
       row.vaccination,
 
+    vaccinationDetails:
+     row.vaccination_details,
+
     deworming:
       row.deworming,
 
@@ -281,6 +284,12 @@ router.post(
             150
           ),
 
+        vaccinationDetails:
+  cleanText(
+    req.body.vaccinationDetails,
+    1000
+  ),
+
         deworming:
           cleanText(
             req.body.deworming,
@@ -430,6 +439,7 @@ const imageStatus =
              identification,
              location,
              vaccination,
+             vaccination_details,
              deworming,
              neutering,
              microchip,
@@ -470,7 +480,8 @@ const imageStatus =
              $22,
              $23,
              $24,
-             $25
+             $25,
+             $26
            )
            RETURNING
              id,
@@ -486,6 +497,7 @@ const imageStatus =
              identification,
              location,
              vaccination,
+             vaccination_details,
              deworming,
              neutering,
              microchip,
@@ -519,6 +531,7 @@ updated_at`,
             pet.location,
 
             pet.vaccination || null,
+            pet.vaccinationDetails || null,
             pet.deworming || null,
             pet.neutering || null,
             pet.microchip || null,

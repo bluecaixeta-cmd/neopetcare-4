@@ -1022,6 +1022,7 @@ function openPetEditModal(pet) {
     identification: pet.identification,
     location: pet.location,
     vaccination: pet.vaccination,
+    vaccinationDetails: pet.vaccinationDetails,
     deworming: pet.deworming,
     neutering: pet.neutering,
     microchip: pet.microchip,
@@ -1766,6 +1767,10 @@ function normalizePetFromApi(pet) {
       pet.vaccination ||
       'A confirmar',
 
+    vaccinationDetails:
+  pet.vaccinationDetails ||
+  'Nenhum detalhe informado',
+
     deworming:
       pet.deworming ||
       'A confirmar',
@@ -2370,6 +2375,12 @@ function openPetDetails(petName) {
     pet.vaccination,
     'A confirmar'
   );
+
+  setPetDetailsText(
+  '#pet-details-vaccination-details',
+  pet.vaccinationDetails,
+  'Nenhum detalhe informado'
+);
 
   setPetDetailsText(
     '#pet-details-deworming',

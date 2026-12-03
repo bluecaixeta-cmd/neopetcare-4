@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS pets (
     location VARCHAR(150) NOT NULL,
 
     vaccination VARCHAR(150),
+    vaccination_details VARCHAR(1000),
     deworming VARCHAR(150),
     neutering VARCHAR(150),
     microchip VARCHAR(150),
@@ -168,6 +169,13 @@ ADD COLUMN IF NOT EXISTS distinctive_features TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_reports_animal_type
 ON reports(animal_type);
+
+/* =========================================================
+   DETALHES DA VACINACAO
+========================================================= */
+
+ALTER TABLE pets
+ADD COLUMN IF NOT EXISTS vaccination_details VARCHAR(1000);
 
 /* =========================================================
    MODERACAO DE IMAGENS - FASE 1

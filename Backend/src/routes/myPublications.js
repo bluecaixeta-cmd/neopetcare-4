@@ -1059,6 +1059,12 @@ router.patch(
             150
           ),
 
+        vaccinationDetails:
+  cleanText(
+    req.body.vaccinationDetails,
+    1000
+  ),
+
         deworming:
           cleanText(
             req.body.deworming,
@@ -1195,46 +1201,46 @@ router.patch(
              location = $10,
 
              vaccination = $11,
-             deworming = $12,
-             neutering = $13,
-             microchip = $14,
+vaccination_details = $12,
+deworming = $13,
+neutering = $14,
+microchip = $15,
 
-             special_needs = $15,
+special_needs = $16,
 
-             lives_with_dogs = $16,
-             lives_with_cats = $17,
-             lives_with_children = $18,
+lives_with_dogs = $17,
+lives_with_cats = $18,
+lives_with_children = $19,
 
-             temperament = $19,
-             guardian = $20,
-             story = $21,
-             photo = $22,
+temperament = $20,
+guardian = $21,
+story = $22,
+photo = $23,
 
-             adoption_status = $23,
+adoption_status = $24,
 
              image_status =
-               CASE
-                 WHEN photo IS DISTINCT FROM $22
-                 THEN
-                   CASE
-                     WHEN $22 IS NULL
-                     THEN 'approved'
-                     ELSE 'pending'
-                   END
-                 ELSE image_status
-               END,
+  CASE
+    WHEN photo IS DISTINCT FROM $23
+    THEN
+      CASE
+        WHEN $23 IS NULL
+        THEN 'approved'
+        ELSE 'pending'
+      END
+    ELSE image_status
+  END,
 
-             image_moderation_reason =
-               CASE
-                 WHEN photo IS DISTINCT FROM $22
-                 THEN NULL
-                 ELSE image_moderation_reason
-               END,
-
+image_moderation_reason =
+  CASE
+    WHEN photo IS DISTINCT FROM $23
+    THEN NULL
+    ELSE image_moderation_reason
+  END,
              updated_at = NOW()
 
-           WHERE id = $24
-             AND user_id = $25
+           WHERE id = $25
+  AND user_id = $26
 
            RETURNING
              id,
@@ -1254,6 +1260,10 @@ router.patch(
              location,
 
              vaccination,
+
+             vaccination_details
+  AS "vaccinationDetails",
+
              deworming,
              neutering,
              microchip,
@@ -1304,9 +1314,10 @@ router.patch(
             pet.location,
 
             pet.vaccination || null,
-            pet.deworming || null,
-            pet.neutering || null,
-            pet.microchip || null,
+pet.vaccinationDetails || null,
+pet.deworming || null,
+pet.neutering || null,
+pet.microchip || null,
 
             pet.specialNeeds || null,
 
